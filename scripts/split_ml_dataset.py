@@ -1,4 +1,3 @@
-
 """Split synthetic telemetry into train and test datasets."""
 
 from pathlib import Path
@@ -26,13 +25,9 @@ def main() -> None:
         train_fraction=0.8,
     )
 
-    train_df = df.loc[
-        df["session_id"].isin(train_ids)
-    ].copy()
+    train_df = df.loc[df["session_id"].isin(train_ids)].copy()
 
-    test_df = df.loc[
-        df["session_id"].isin(test_ids)
-    ].copy()
+    test_df = df.loc[df["session_id"].isin(test_ids)].copy()
 
     # No session may appear in both datasets.
     assert train_ids.isdisjoint(test_ids)

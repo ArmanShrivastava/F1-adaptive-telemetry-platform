@@ -33,6 +33,5 @@ class LapEvent(BaseModel):
         gt=0,
     )
 
-#this class defines the schema for a lap event in a racing session, including details about the team, driver, lap number, tyre compound, fuel level, track temperature, and lap time. The model configuration ensures that extra fields are forbidden and that infinite or NaN values are not allowed.
 
-
+# this class defines the schema for a lap event in a racing session, including details about the team, driver, lap number, tyre compound, fuel level, track temperature, and lap time. The model configuration ensures that extra fields are forbidden and that infinite or NaN values are not allowed.

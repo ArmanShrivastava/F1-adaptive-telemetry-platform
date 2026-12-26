@@ -136,9 +136,7 @@ def _simulate_driver(
     fuel_kg = driver.starting_fuel_kg
     tyre = driver.starting_tyre
     tyre_age = 0
-    pit_schedule = {
-        stop.after_lap: stop.next_compound for stop in driver.pit_stops
-    }
+    pit_schedule = {stop.after_lap: stop.next_compound for stop in driver.pit_stops}
 
     for lap_number in range(1, num_laps + 1):
         event_id = f"{session_id}-{driver.team_id}-{driver.driver_id}-{lap_number}"

@@ -1,4 +1,3 @@
-
 import pytest
 from pydantic import ValidationError
 
@@ -29,9 +28,7 @@ def test_exact_fuel_boundary():
         fuel_per_lap_kg=0.7,
     )
 
-    updates = list(
-        simulate_race([driver], num_laps=4)
-    )
+    updates = list(simulate_race([driver], num_laps=4))
 
     assert [u.event_type for u in updates] == [
         "lap_completed",
@@ -62,9 +59,7 @@ def test_pit_stop_skipped_after_retirement():
         team_id="spartans",
         driver_id="d1",
         starting_fuel_kg=0.7,
-        pit_stops=(
-            PitStop(after_lap=3, next_compound="hard"),
-        ),
+        pit_stops=(PitStop(after_lap=3, next_compound="hard"),),
     )
 
     updates = list(simulate_race([driver], num_laps=5))
@@ -80,9 +75,7 @@ def test_event_ids_are_unique():
         DriverConfig("levi", "d1"),
     ]
 
-    updates = list(
-        simulate_race(drivers, num_laps=5)
-    )
+    updates = list(simulate_race(drivers, num_laps=5))
 
     event_ids = [u.event_id for u in updates]
 
@@ -96,9 +89,7 @@ def test_multi_driver_interleaving():
         DriverConfig("levi", "d1"),
     ]
 
-    updates = list(
-        simulate_race(drivers, num_laps=2)
-    )
+    updates = list(simulate_race(drivers, num_laps=2))
 
     assert [u.team_id for u in updates] == [
         "spartans",
@@ -117,12 +108,10 @@ def test_simulation_is_reproducible():
     ]
 
     first = [
-        update.model_dump()
-        for update in simulate_race(drivers, num_laps=5, seed=42)
+        update.model_dump() for update in simulate_race(drivers, num_laps=5, seed=42)
     ]
     second = [
-        update.model_dump()
-        for update in simulate_race(drivers, num_laps=5, seed=42)
+        update.model_dump() for update in simulate_race(drivers, num_laps=5, seed=42)
     ]
 
     assert first == second
@@ -134,9 +123,7 @@ def test_pit_stop_penalty_and_tyre_change():
     with_stop = DriverConfig(
         "spartans",
         "d1",
-        pit_stops=(
-            PitStop(after_lap=3, next_compound="hard"),
-        ),
+        pit_stops=(PitStop(after_lap=3, next_compound="hard"),),
     )
 
     normal = list(simulate_race([baseline], num_laps=5))
@@ -151,9 +138,7 @@ def test_pit_stop_penalty_and_tyre_change():
     assert next_lap is not None
 
     assert pitted[2].pit_stop is True
-    assert pit_lap.lap_time_s == pytest.approx(
-        normal_lap.lap_time_s + 22.0
-    )
+    assert pit_lap.lap_time_s == pytest.approx(normal_lap.lap_time_s + 22.0)
 
     assert next_lap.tyre_compound == "hard"
     assert next_lap.tyre_age_laps == 0
@@ -201,14 +186,8 @@ def test_driver_order_does_not_change_telemetry():
         )
     )
 
-    first_by_id = {
-        update.event_id: update.model_dump()
-        for update in first
-    }
+    first_by_id = {update.event_id: update.model_dump() for update in first}
 
-    reordered_by_id = {
-        update.event_id: update.model_dump()
-        for update in reordered
-    }
+    reordered_by_id = {update.event_id: update.model_dump() for update in reordered}
 
     assert first_by_id == reordered_by_id

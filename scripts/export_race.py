@@ -23,9 +23,7 @@ def main() -> None:
             driver_id="SP-01",
             starting_fuel_kg=10.0,
             starting_tyre="medium",
-            pit_stops=(
-                PitStop(after_lap=5, next_compound="hard"),
-            ),
+            pit_stops=(PitStop(after_lap=5, next_compound="hard"),),
         ),
         DriverConfig(
             team_id="vikings",
@@ -38,9 +36,7 @@ def main() -> None:
             driver_id="LV-01",
             starting_fuel_kg=10.0,
             starting_tyre="soft",
-            pit_stops=(
-                PitStop(after_lap=7, next_compound="medium"),
-            ),
+            pit_stops=(PitStop(after_lap=7, next_compound="medium"),),
         ),
     ]
 

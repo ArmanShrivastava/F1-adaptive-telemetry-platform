@@ -50,17 +50,13 @@ def export_updates(
         writer.writeheader()
 
         for update in updates:
-            jsonl_file.write(
-                update.model_dump_json() + "\n"
-            )
+            jsonl_file.write(update.model_dump_json() + "\n")
 
             if update.event_type == "lap_completed":
                 lap = update.telemetry
 
                 if lap is None:
-                    raise ValueError(
-                        "Completed lap has no telemetry"
-                    )
+                    raise ValueError("Completed lap has no telemetry")
 
                 writer.writerow(
                     {

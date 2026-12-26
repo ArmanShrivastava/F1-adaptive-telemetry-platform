@@ -1,4 +1,3 @@
-
 """Tests for session-level dataset splitting."""
 
 import pytest
@@ -42,4 +41,6 @@ def test_invalid_fraction_rejected(
             ["race-001", "race-002"],
             train_fraction=fraction,
         )
+
+
 # These tests verify that the data split is complete, reproducible and free of overlapping sessions.

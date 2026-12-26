@@ -1,4 +1,3 @@
-
 from collections.abc import Iterator
 
 import numpy as np
@@ -40,38 +39,21 @@ def generate_laps(
 
         fuel_kg = max(
             0.0,
-            initial_fuel_kg
-            - fuel_consumption_per_lap * tyre_age,
+            initial_fuel_kg - fuel_consumption_per_lap * tyre_age,
         )
 
-        track_temperature = float(
-            30.0 + rng.normal(0, 1.0)
-        )
+        track_temperature = float(30.0 + rng.normal(0, 1.0))
 
-        degradation = (
-            DEGRADATION_PER_LAP[tyre_compound] * tyre_age
-        )
+        degradation = DEGRADATION_PER_LAP[tyre_compound] * tyre_age
 
         fuel_penalty = 0.035 * fuel_kg
 
-        temperature_penalty = (
-            0.01 * abs(track_temperature - 30.0)
-        )
+        temperature_penalty = 0.01 * abs(track_temperature - 30.0)
 
-        lap_time = (
-            base_lap_time_s
-            + degradation
-            + fuel_penalty
-            + temperature_penalty
-        )
+        lap_time = base_lap_time_s + degradation + fuel_penalty + temperature_penalty
 
-        if (
-            cliff_after_lap is not None
-            and tyre_age > cliff_after_lap
-        ):
-            lap_time += (
-                0.3 * (tyre_age - cliff_after_lap)
-            )
+        if cliff_after_lap is not None and tyre_age > cliff_after_lap:
+            lap_time += 0.3 * (tyre_age - cliff_after_lap)
 
         lap_time += float(rng.normal(0, 0.15))
 
@@ -84,8 +66,6 @@ def generate_laps(
             tyre_compound=tyre_compound,
             tyre_age_laps=tyre_age,
             fuel_kg=round(fuel_kg, 3),
-            track_temperature_c=round(
-                track_temperature, 3
-            ),
+            track_temperature_c=round(track_temperature, 3),
             lap_time_s=round(lap_time, 3),
         )

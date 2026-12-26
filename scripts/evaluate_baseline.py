@@ -1,4 +1,3 @@
-
 """Evaluate a simple lap-time prediction baseline."""
 
 from pathlib import Path
@@ -14,19 +13,13 @@ def main() -> None:
     df = pd.read_csv(DATA_PATH)
 
     # Skip pit-stop laps because their times include the stop.
-    normal_laps = df.loc[
-        df["pit_stop"].astype(str).str.lower().eq("false")
-    ].copy()
+    normal_laps = df.loc[df["pit_stop"].astype(str).str.lower().eq("false")].copy()
 
     # Use early laps to train the model.
-    train = normal_laps.loc[
-        normal_laps["lap_number"] <= TRAIN_END_LAP
-    ]
+    train = normal_laps.loc[normal_laps["lap_number"] <= TRAIN_END_LAP]
 
     # Use later laps to check how well the model works.
-    test = normal_laps.loc[
-        normal_laps["lap_number"] > TRAIN_END_LAP
-    ].copy()
+    test = normal_laps.loc[normal_laps["lap_number"] > TRAIN_END_LAP].copy()
 
     # Stop if there are no laps to train or test with.
     if train.empty or test.empty:
@@ -39,9 +32,7 @@ def main() -> None:
     test["predicted_lap_time_s"] = baseline_prediction
 
     # Find the size of the error for each prediction.
-    test["absolute_error_s"] = (
-        test["lap_time_s"] - test["predicted_lap_time_s"]
-    ).abs()
+    test["absolute_error_s"] = (test["lap_time_s"] - test["predicted_lap_time_s"]).abs()
 
     # MAE is the average size of all prediction errors.
     mae = float(test["absolute_error_s"].mean())
@@ -55,11 +46,7 @@ def main() -> None:
 
     # Print the average error for each team.
     print("\n=== TEAM-WISE EVALUATION ===")
-    print(
-        test.groupby("team_id")["absolute_error_s"]
-        .mean()
-        .round(3)
-    )
+    print(test.groupby("team_id")["absolute_error_s"].mean().round(3))
 
 
 if __name__ == "__main__":

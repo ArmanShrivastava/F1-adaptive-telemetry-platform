@@ -1,4 +1,3 @@
-
 import csv
 import json
 from pathlib import Path
@@ -31,21 +30,13 @@ def test_export_preserves_laps_and_retirement(
         tmp_path,
     )
 
-    with laps_path.open(
-        newline="", encoding="utf-8"
-    ) as file:
+    with laps_path.open(newline="", encoding="utf-8") as file:
         laps = list(csv.DictReader(file))
 
     with events_path.open(encoding="utf-8") as file:
-        events = [
-            json.loads(line)
-            for line in file
-        ]
+        events = [json.loads(line) for line in file]
 
     assert len(laps) == 4
     assert len(events) == 5
 
-    assert sum(
-        event["event_type"] == "retirement"
-        for event in events
-    ) == 1
+    assert sum(event["event_type"] == "retirement" for event in events) == 1

@@ -3,17 +3,13 @@
 # Reads the generated telemetry CSV.
 
 
-
 # Converts pit-stop values into booleans.
-
 
 
 # Calculates racing statistics for each team.
 
 
-
 # Plots lap times for all three teams.
-
 
 
 # Saves the graph as a PNG image.
@@ -34,12 +30,7 @@ def main() -> None:
     df = pd.read_csv(data_dir / "laps.csv")
 
     # Make the pit-stop column explicitly boolean.
-    df["pit_stop"] = (
-        df["pit_stop"]
-        .astype(str)
-        .str.lower()
-        .eq("true")
-    )
+    df["pit_stop"] = df["pit_stop"].astype(str).str.lower().eq("true")
 
     print("\n=== DATASET INFORMATION ===")
     print(f"Total completed laps: {len(df)}")

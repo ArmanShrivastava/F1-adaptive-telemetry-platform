@@ -1,4 +1,3 @@
-
 # This module checks whether the generated racing CSV is valid and usable.
 """Check the quality of our synthetic racing dataset."""
 
@@ -25,12 +24,7 @@ print("Missing values:", df.isnull().sum().sum())
 
 # Convert the pit_stop column to a boolean-like series by turning values into strings,
 # lowercasing them, and checking whether they equal "true".
-pit_stops = (
-    df["pit_stop"]
-    .astype(str)
-    .str.lower()
-    .eq("true")
-)
+pit_stops = df["pit_stop"].astype(str).str.lower().eq("true")
 
 # Print how many laps recorded an actual pit stop.
 print("Pit stops:", pit_stops.sum())

@@ -1,7 +1,6 @@
 # Previously, we created the simulation engine using DriverConfig, PitStop, and simulate_race(). Now, this script actually uses that engine to run a fictional race between Spartans, Vikings, and Levi, print lap-by-lap telemetry, and display a final summary.
 
 
-
 from atp.generator.race_simulator import (
     DriverConfig,
     PitStop,
@@ -14,9 +13,7 @@ drivers = [
         driver_id="SP-01",
         starting_fuel_kg=10.0,
         starting_tyre="medium",
-        pit_stops=(
-            PitStop(after_lap=5, next_compound="hard"),
-        ),
+        pit_stops=(PitStop(after_lap=5, next_compound="hard"),),
     ),
     DriverConfig(
         team_id="vikings",
@@ -29,9 +26,7 @@ drivers = [
         driver_id="LV-01",
         starting_fuel_kg=10.0,
         starting_tyre="soft",
-        pit_stops=(
-            PitStop(after_lap=7, next_compound="medium"),
-        ),
+        pit_stops=(PitStop(after_lap=7, next_compound="medium"),),
     ),
 ]
 
@@ -75,20 +70,14 @@ print("\n========== RACE SUMMARY ==========\n")
 
 for driver in drivers:
     driver_updates = [
-        u for u in updates
-        if u.team_id == driver.team_id
-        and u.driver_id == driver.driver_id
+        u
+        for u in updates
+        if u.team_id == driver.team_id and u.driver_id == driver.driver_id
     ]
 
-    completed_laps = sum(
-        u.event_type == "lap_completed"
-        for u in driver_updates
-    )
+    completed_laps = sum(u.event_type == "lap_completed" for u in driver_updates)
 
-    retired = any(
-        u.event_type == "retirement"
-        for u in driver_updates
-    )
+    retired = any(u.event_type == "retirement" for u in driver_updates)
 
     print(
         f"{driver.team_id.upper():10} | "

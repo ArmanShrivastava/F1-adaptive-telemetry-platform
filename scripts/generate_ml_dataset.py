@@ -1,4 +1,3 @@
-
 """Generate and export the synthetic ML dataset."""
 
 from pathlib import Path
@@ -15,6 +14,7 @@ def main() -> None:
     updates = generate_training_sessions(
         session_count=60,
         laps_per_session=20,
+        seed=42,
     )
 
     laps_path, events_path = export_updates(
