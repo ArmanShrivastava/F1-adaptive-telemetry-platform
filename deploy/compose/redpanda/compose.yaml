@@ -1,0 +1,71 @@
+# Local F1 lab only. One broker, no authentication or TLS.
+name: f1-streaming
+
+services:
+  redpanda:
+    image: docker.redpanda.com/redpandadata/redpanda:v26.3.2
+    command:
+      - redpanda
+      - start
+      - --mode=dev-container
+      - --smp=1
+      - --memory=1G
+      - --default-log-level=info
+
+      # Kafka listeners
+      - --kafka-addr=internal://0.0.0.0:9092,external://0.0.0.0:19092
+
+      # Advertised Kafka listeners
+      - --advertise-kafka-addr=internal://redpanda:9092,external://127.0.0.1:19092
+
+      # Broker-to-broker communication
+      - --rpc-addr=redpanda:33145
+      - --advertise-rpc-addr=redpanda:33145
+
+    cpus: 1.0
+    mem_limit: 1536m
+
+    ports:
+      - "127.0.0.1:19092:19092"
+
+    volumes:
+      - redpanda-data:/var/lib/redpanda/data
+
+    networks:
+      - f1-streaming-network
+
+    healthcheck:
+      test: ["CMD", "rpk", "cluster", "info", "-X", "brokers=redpanda:9092"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+    stop_grace_period: 30s
+
+  console:
+    image: docker.redpanda.com/redpandadata/console:v3.15.0
+
+    depends_on:
+      redpanda:
+        condition: service_healthy
+
+    environment:
+      KAFKA_BROKERS: "redpanda:9092"
+
+    cpus: 0.5
+    mem_limit: 512m
+
+    ports:
+      - "127.0.0.1:8080:8080"
+
+    networks:
+      - f1-streaming-network
+
+networks:
+  f1-streaming-network:
+    driver: bridge
+
+volumes:
+  redpanda-data:
+    driver: local
