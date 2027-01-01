@@ -1,0 +1,188 @@
+# F1 Adaptive Telemetry Platform
+# Local three-broker Redpanda development cluster.
+# No authentication or TLS. Host ports are loopback-only.
+
+name: f1-redpanda-cluster
+
+# Shared configuration for all Redpanda brokers.
+x-redpanda-common: &redpanda-common
+  image: docker.redpanda.com/redpandadata/redpanda:v26.3.2
+
+  cpus: 1.0
+  mem_limit: 1536m
+
+  networks:
+    - redpanda-network
+
+  stop_grace_period: 30s
+
+  healthcheck:
+    test:
+      - CMD
+      - rpk
+      - cluster
+      - info
+      - -X
+      - brokers=127.0.0.1:9092
+    interval: 10s
+    timeout: 5s
+    retries: 10
+    start_period: 30s
+
+services:
+
+  # --------------------------------------------------
+  # Broker 0 — Initial seed broker
+  # --------------------------------------------------
+
+  redpanda-0:
+    <<: *redpanda-common
+
+    command:
+      - redpanda
+      - start
+      - --mode=dev-container
+      - --smp=1
+      - --memory=1G
+      - --default-log-level=info
+
+      # Kafka listeners
+      - --kafka-addr=internal://0.0.0.0:9092,external://0.0.0.0:29092
+
+      # Addresses returned to Kafka clients
+      - --advertise-kafka-addr=internal://redpanda-0:9092,external://127.0.0.1:29092
+
+      # Broker-to-broker communication
+      - --rpc-addr=redpanda-0:33145
+      - --advertise-rpc-addr=redpanda-0:33145
+
+    ports:
+      - "127.0.0.1:29092:29092"
+
+    volumes:
+      - redpanda-0-data:/var/lib/redpanda/data
+
+  # --------------------------------------------------
+  # Broker 1
+  # --------------------------------------------------
+
+  redpanda-1:
+    <<: *redpanda-common
+
+    command:
+      - redpanda
+      - start
+      - --mode=dev-container
+      - --smp=1
+      - --memory=1G
+      - --default-log-level=info
+
+      # Kafka listeners
+      - --kafka-addr=internal://0.0.0.0:9092,external://0.0.0.0:39092
+
+      # Addresses returned to Kafka clients
+      - --advertise-kafka-addr=internal://redpanda-1:9092,external://127.0.0.1:39092
+
+      # Broker-to-broker communication
+      - --rpc-addr=redpanda-1:33145
+      - --advertise-rpc-addr=redpanda-1:33145
+
+      # Discover the existing cluster
+      - --seeds=redpanda-0:33145
+
+    depends_on:
+      redpanda-0:
+        condition: service_started
+
+    ports:
+      - "127.0.0.1:39092:39092"
+
+    volumes:
+      - redpanda-1-data:/var/lib/redpanda/data
+
+  # --------------------------------------------------
+  # Broker 2
+  # --------------------------------------------------
+
+  redpanda-2:
+    <<: *redpanda-common
+
+    command:
+      - redpanda
+      - start
+      - --mode=dev-container
+      - --smp=1
+      - --memory=1G
+      - --default-log-level=info
+
+      # Kafka listeners
+      - --kafka-addr=internal://0.0.0.0:9092,external://0.0.0.0:49092
+
+      # Addresses returned to Kafka clients
+      - --advertise-kafka-addr=internal://redpanda-2:9092,external://127.0.0.1:49092
+
+      # Broker-to-broker communication
+      - --rpc-addr=redpanda-2:33145
+      - --advertise-rpc-addr=redpanda-2:33145
+
+      # Discover the existing cluster
+      - --seeds=redpanda-0:33145
+
+    depends_on:
+      redpanda-0:
+        condition: service_started
+
+    ports:
+      - "127.0.0.1:49092:49092"
+
+    volumes:
+      - redpanda-2-data:/var/lib/redpanda/data
+
+  # --------------------------------------------------
+  # Redpanda Console
+  # --------------------------------------------------
+
+  console:
+    image: docker.redpanda.com/redpandadata/console:v3.15.0
+
+    depends_on:
+      redpanda-0:
+        condition: service_healthy
+      redpanda-1:
+        condition: service_healthy
+      redpanda-2:
+        condition: service_healthy
+
+    environment:
+      KAFKA_BROKERS: "redpanda-0:9092,redpanda-1:9092,redpanda-2:9092"
+
+    cpus: 0.5
+    mem_limit: 512m
+
+    ports:
+      - "127.0.0.1:8081:8080"
+
+    networks:
+      - redpanda-network
+
+# --------------------------------------------------
+# Dedicated Docker network
+# --------------------------------------------------
+
+networks:
+  redpanda-network:
+    driver: bridge
+
+# --------------------------------------------------
+# Independent persistent storage
+# --------------------------------------------------
+
+volumes:
+  redpanda-0-data:
+    driver: local
+
+  redpanda-1-data:
+    driver: local
+
+  redpanda-2-data:
+    driver: local
